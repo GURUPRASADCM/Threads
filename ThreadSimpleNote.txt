@@ -1,0 +1,284 @@
+//Very Legesy way of creating threads
+
+class MyThread extends Thread implements Runnable{ 
+    public void run(){
+        System.out.println("Thread 1 is running");
+    }
+}
+
+public class CreateThread{
+    public static void main(String[] args) {
+        
+        MyThread t1= new MyThread();
+        t1.run();
+
+    }
+}
+
+//by using Lambda expression 
+
+
+public class CreateThread{
+    public static void main(String[] args) {
+        
+        Thread t1= new Thread(()->{
+            System.out.println("Thread 1 is running");
+        });
+        t1.start();
+    }
+}
+
+
+// for this days we use runnable interface to create Thread
+
+
+public class CreateThread{
+    public static void main(String[] args) {
+        
+        Thread t1= new Thread(()->{
+            System.out.println("Thread 1 is running");
+        });
+        t1.start();
+
+        Runnable runnableObj = new Runnable(){
+            @Override
+            public void run() {
+                System.out.println("Thread 2 is running");
+            }  
+        };
+        Thread thread2 = new Thread(runnableObj, "Runnable Thread");
+        thread2.start();
+    }
+}
+// With Lambda
+
+
+public class CreateThread{
+    public static void main(String[] args) {
+        
+        Thread t1= new Thread(()->{
+            System.out.println("Thread 1 is running");
+        });
+        t1.start();
+
+        Runnable runnableObj = ()->{
+                System.out.println("Thread 2 is running");
+        };
+        Thread thread2 = new Thread(runnableObj, "Runnable Thread");
+        thread2.start();
+    }
+}
+
+// its works smoth but it works with shared object
+
+
+public class CreateThread{
+    public static void main(String[] args) {
+
+        System.out.println("Main is Starts");
+        
+        Thread t1= new Thread(()->{
+            System.out.println("Thread 1 is running");
+        });
+        t1.start();
+
+        Runnable runnableObj = ()->{
+            System.out.println("Thread 2 is Started");
+            System.out.println(Thread.currentThread().getName());
+            System.out.println(Thread.currentThread().getState());
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException ex) {
+                throw new RuntimeException();
+            }
+                
+
+                System.out.println("Thread 2 is completed");
+        };
+
+
+        Thread thread2 = new Thread(runnableObj, "Runnable Thread");
+        
+        thread2.setDaemon(true);
+        thread2.start();
+
+        System.out.println("Maain is end");
+
+    }
+}
+
+// here both have there own object running
+
+
+public class CreateThread{
+    public static void main(String[] args) {
+
+        System.out.println("Main is Starts");
+        
+        Runnable runnableObj1 = ()->{
+            System.out.println("Thread 1 is Started");
+            System.out.println(Thread.currentThread().getName());
+            System.out.println(Thread.currentThread().getState());
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException ex) {
+                throw new RuntimeException();
+            }
+                System.out.println("Thread 1 is completed");
+        };
+        
+        Runnable runnableObj2 = ()->{
+            System.out.println("Thread 2 is Started");
+            System.out.println(Thread.currentThread().getName());
+            System.out.println(Thread.currentThread().getState());
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException ex) {
+                throw new RuntimeException();
+            }
+                System.out.println("Thread 2 is completed");
+        };
+
+        Thread thread1 = new Thread(runnableObj1, "Runnable Thread1");
+        thread1.start();
+
+        Thread thread2 = new Thread(runnableObj2, "Runnable Thread1");
+        thread2.start();
+
+        System.out.println("Maain is end");
+
+    }
+}
+
+// synchronized and volotile example
+
+class SharesObject {
+    private boolean flag = false;
+
+    public synchronized  boolean getFlag() {
+        return flag;
+    }
+
+    public synchronized  void setFlag(boolean flag) {
+        this.flag = flag;
+    }
+}
+
+public class Volatile_Keyword{
+    public static void main(String[] args) {
+
+        SharesObject sharesObject = new SharesObject();
+        
+        new Thread(()->{
+            System.out.println("Thread 1 is Started");
+            try {
+                System.out.println("Thread 1 logic is Started");
+                Thread.sleep(4000);
+                System.out.println("Thread 1 logic is Completed");
+                sharesObject.setFlag(true);
+                System.out.println("Flag set by Thread 1");
+            } catch (InterruptedException ex) {
+                ex.printStackTrace();
+            }
+        }).start();
+
+
+        new Thread(() ->{
+            System.out.println("Thread 2 logic is Started");
+            while (!sharesObject.getFlag()) {  
+            }
+            System.out.println("Thread 2 logic is Completed");
+        }).start();
+    }
+}
+
+// hear atomic variable to overcome the race condition
+
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+class SharedObject {
+
+    private AtomicInteger atomicInteger = new AtomicInteger(0);
+
+    public void increment() {
+        atomicInteger.incrementAndGet();
+    }
+
+    public int getCount() {
+        return atomicInteger.get();
+    }
+}
+
+public class Atomic {
+
+    public static void main(String[] args) {
+        SharedObject sharedObject = new SharedObject();
+        new Thread(() -> {
+            System.out.println("Thread 1 is started");
+            for (int i = 0; i < 50000; i++) {
+                sharedObject.increment();
+            }
+            System.out.println("thread 1 is completed");
+        }).start();
+
+        new Thread(() -> {
+            System.out.println("Thread 2 is started");
+            for (int i = 0; i < 50000; i++) {
+                sharedObject.increment();
+            }
+            System.out.println("thread 2 is completed");
+        }).start();
+
+        try {
+            Thread.sleep(1000); 
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        System.out.println("The count is :" + sharedObject.getCount());
+    }
+}
+
+// in threadlocal the thread having its own seperate copy of variable and no thread can see or change the onother thread data
+
+public class ThreadLoc {
+    public static void main(String[] args) {
+        ThreadLocal<Long> userThreadLocal = new ThreadLocal<>();
+        Long userId = 54321L;
+        Long userId2 = 987654L;
+
+        Thread RequestThread = new Thread(()->{
+            System.out.println("Started Thread for "+userId);
+            userThreadLocal.set(userId);
+            System.out.println("Completd logic for "+userThreadLocal.get());
+            userThreadLocal.remove();
+            System.out.println("Removed "+userThreadLocal.get());
+        });
+
+        Thread RequestThread2 = new Thread(()->{
+            System.out.println("Started Thread for "+userId2);
+            userThreadLocal.set(userId2);
+            System.out.println("Completd logic for "+userThreadLocal.get());
+            userThreadLocal.remove();
+            System.out.println("Removed "+userThreadLocal.get());
+        });
+
+        RequestThread.start();
+        RequestThread2.start();
+
+        InheritableThreadLocal<String> inheritableThreadLocal = new InheritableThreadLocal<>();
+
+        Thread ReqursThread3 = new Thread(()->{
+            inheritableThreadLocal.set("Instagram");
+            userThreadLocal.set(45435345L);
+
+            Thread ReqursThread4 = new Thread(()->{
+                System.out.println(inheritableThreadLocal.get());
+                System.out.println(userThreadLocal.get());
+            });
+            ReqursThread4.start();
+        });
+        ReqursThread3.start();
+    }
+}
